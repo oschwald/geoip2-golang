@@ -15,6 +15,8 @@
   any other `Reader` method, including `Metadata` and another `Close`. Lookups
   and `Metadata` remain safe to call concurrently with each other, but callers
   must wait for all calls on a `Reader` to return before calling `Close`.
+- `Date` JSON and text encoding is now about twice as fast, with the same
+  date-only output.
 - Fixed decoding an explicitly empty date string to clear a reused `Date` value.
   Missing date fields still leave the destination unchanged.
 - Added support for GeoIP2 City Shield, Country Shield, and Enterprise Shield
