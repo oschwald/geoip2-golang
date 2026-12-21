@@ -30,8 +30,17 @@
 - `Open` and `OpenBytes` now return a nil reader for unsupported database types.
   `Open` releases the memory map before returning the error instead of waiting
   for garbage collection.
-- Updated `github.com/oschwald/maxminddb-golang/v2` to `v2.9.1`, which
-  includes lookup and decoding performance improvements.
+- Updated `github.com/oschwald/maxminddb-golang/v2` to `v2.10.0`, which
+  includes lookup and decoding performance improvements. These changes affect
+  users of this package:
+  - `Open` and `OpenBytes` now return a `maxminddb.InvalidDatabaseError` for a
+    database whose metadata has a missing or unsupported
+    `binary_format_major_version`, `ip_version` or `record_size`, or a repeated
+    key. Before, some of these databases opened, and lookups could return an
+    error or wrong results. Both functions also reject a `node_count` so
+    large that the data section offset overflows.
+  - The message and `Value` field of a `maxminddb.UnmarshalTypeError` no longer
+    name an internal type. For example, `Bytes (decoder.Kind)` is now `Bytes`.
 - `MIGRATION.md` now covers v2 breaking changes it previously omitted, such as
   pointer `Location` coordinates, the removed `IsAnonymousProxy`,
   `IsSatelliteProvider`, and `Enterprise.RegisteredCountry.Confidence` fields,
