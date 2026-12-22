@@ -124,7 +124,7 @@ func requireDateTypeError(t *testing.T, err error, kind mmdbdata.Kind) {
 	var typeError maxminddb.UnmarshalTypeError
 	require.ErrorAs(t, err, &typeError)
 	require.Equal(t, reflect.TypeFor[Date](), typeError.Type)
-	require.Equal(t, fmt.Sprintf("%v (%T)", kind, kind), typeError.Value)
+	require.Equal(t, kind.String(), typeError.Value)
 	var invalidDatabase maxminddb.InvalidDatabaseError
 	require.NotErrorAs(t, err, &invalidDatabase)
 	var mismatch mmdbdata.UnexpectedKindError
