@@ -596,6 +596,51 @@ func main() {
 }
 ```
 
+### Iterating Over Networks
+
+This library looks up one IP address at a time. To iterate over the networks in
+a database, use
+[maxminddb-golang](https://pkg.go.dev/github.com/oschwald/maxminddb-golang/v2)
+directly. Its results decode into the structs from this library:
+
+```go
+package main
+
+import (
+	"fmt"
+	"log"
+
+	"github.com/oschwald/geoip2-golang/v2"
+	"github.com/oschwald/maxminddb-golang/v2"
+)
+
+func main() {
+	db, err := maxminddb.Open("GeoIP2-City.mmdb")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
+
+	for result := range db.Networks() {
+		var record geoip2.City
+		if err := result.Decode(&record); err != nil {
+			log.Fatal(err)
+		}
+
+		fmt.Printf("%v: %v\n", result.Prefix(), record.Country.ISOCode)
+	}
+}
+```
+
+By default, `Networks` skips networks without data and returns each aliased IPv4
+network once. To change this, pass `IncludeNetworksWithoutData()` or
+`IncludeAliasedNetworks()`. `NetworksWithin` returns the networks that overlap a
+prefix, so a result can be larger than the prefix.
+
+`Decode` does not set the `Network` and `IPAddress` fields. Use
+`result.Prefix()` for the network. maxminddb does not check that the struct
+matches the database type.
+
 ### Error Handling
 
 All database lookups can return errors and should be handled appropriately:
