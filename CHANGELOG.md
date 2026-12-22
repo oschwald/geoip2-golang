@@ -10,15 +10,23 @@
   `Date` encodes as `0001-01-01`, and invalid input leaves the destination
   unchanged. Text encoding still returns an error for a `Date` whose year is
   outside 0-9999, and JSON encoding now does too instead of writing a date
-  that cannot be decoded.
+  that cannot be decoded. Version 2.5.0 cannot read the new text format. This
+  version reads both formats, so upgrade readers of this data before writers.
+  Two `Date` values with different times on one day now encode to the same map
+  key, but dates from a database never have a time.
+- `Open` and `OpenBytes` now return a nil reader for unsupported database types.
+  Before, they returned a usable reader with the error. Code that ignored this
+  error and used the reader must now check for nil. To read the metadata of
+  other database types, use `maxminddb.Open`. `Open` also releases the memory
+  map before returning the error instead of waiting for garbage collection.
 - Documented that `Close` must not be called concurrently with lookups or
   any other `Reader` method, including `Metadata` and another `Close`. Lookups
   and `Metadata` remain safe to call concurrently with each other, but callers
   must wait for all calls on a `Reader` to return before calling `Close`.
-- `Date` JSON and text encoding is now about twice as fast, with the same
-  date-only output.
-- Fixed decoding an explicitly empty date string to clear a reused `Date` value.
-  Missing date fields still leave the destination unchanged.
+- `Date` JSON encoding is now more than twice as fast.
+- Fixed decoding an explicitly empty date string from a database to clear a
+  reused `Date` value. Missing date fields still leave the destination
+  unchanged.
 - Added support for GeoIP2 City Shield, Country Shield, and Enterprise Shield
   databases through the corresponding lookup methods.
 - Wrong-type MMDB values for `Date` now return a `maxminddb.UnmarshalTypeError`
@@ -27,18 +35,15 @@
 - Fixed JSON round trips for `Date` and populated `AnonymousPlus` records.
   Date decoding now accepts date-only strings while preserving RFC3339 and
   `null` handling. Invalid date input leaves the destination unchanged.
-- `Open` and `OpenBytes` now return a nil reader for unsupported database types.
-  `Open` releases the memory map before returning the error instead of waiting
-  for garbage collection.
 - Updated `github.com/oschwald/maxminddb-golang/v2` to `v2.10.0`, which
   includes lookup and decoding performance improvements. These changes affect
   users of this package:
   - `Open` and `OpenBytes` now return a `maxminddb.InvalidDatabaseError` for a
     database whose metadata has a missing or unsupported
-    `binary_format_major_version`, `ip_version` or `record_size`, or a repeated
-    key. Before, some of these databases opened, and lookups could return an
-    error or wrong results. Both functions also reject a `node_count` so
-    large that the data section offset overflows.
+    `binary_format_major_version` or `ip_version`, or a repeated key. Before,
+    some of these databases opened, and lookups could return an error or wrong
+    results. Both functions also reject a `node_count` so large that the data
+    section offset overflows.
   - The message and `Value` field of a `maxminddb.UnmarshalTypeError` no longer
     name an internal type. For example, `Bytes (decoder.Kind)` is now `Bytes`.
 - `MIGRATION.md` now covers v2 breaking changes it previously omitted, such as
