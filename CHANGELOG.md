@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 2.6.0 - 2026-12-22
 
 - `Date` now implements `MarshalText`, `AppendText`, and `UnmarshalText` with
   the same date-only format as its JSON methods. Previously it inherited the
