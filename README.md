@@ -641,6 +641,11 @@ prefix, so a result can be larger than the prefix.
 `result.Prefix()` for the network. maxminddb does not check that the struct
 matches the database type.
 
+If you do not trust the source of the database, call `db.Verify()` before you
+iterate. A small malicious database can otherwise return an almost endless
+number of networks. See
+[Untrusted Databases](https://github.com/oschwald/maxminddb-golang#untrusted-databases).
+
 ### Error Handling
 
 All database lookups can return errors and should be handled appropriately:
