@@ -1,5 +1,17 @@
 # Changes
 
+## 2.6.1 - 2026-12-23
+
+- Updated `github.com/oschwald/maxminddb-golang/v2` to `v2.10.1`. Lookups with
+  this package do not change. If you use `maxminddb` directly, these changes
+  affect you:
+  - `Verify` now rejects a malicious search tree that makes `Networks` and
+    `NetworksWithin` run almost without end. A valid database that shares nodes
+    to an extreme degree can also fail.
+  - `Networks` and `NetworksWithin` now return an error if they visit too many
+    nodes without a result. They do not limit the number of results, so call
+    `Verify` before you iterate over a database that you do not trust.
+
 ## 2.6.0 - 2026-12-22
 
 - `Date` now implements `MarshalText`, `AppendText`, and `UnmarshalText` with
